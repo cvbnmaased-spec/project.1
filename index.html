@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สุ่มรหัสผ่าน</title>
+  <style>
+    body { background: #181818; color: #fff; font-family: sans-serif; text-align: center; padding: 40px 20px; margin: 0; }
+    .box { background: #2a2a2a; padding: 20px; border-radius: 12px; max-width: 280px; margin: 20px auto; border: 1px solid #444; }
+    .b { background: #ff9800; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .b:disabled { background: #555; color: #888; }
+    input { width: 90%; padding: 8px; margin: 5px 0; background: #181818; color: #fff; border: 1px solid #555; text-align: center; border-radius: 4px; box-sizing: border-box; }
+    .c { font-size: 22px; color: #4CAF50; font-weight: bold; margin: 10px 0; letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+
+  <div id="p1" class="box">
+    <h3>🔑 เข้าสู่ระบบ / สร้างไอดี</h3>
+    <input id="u" placeholder="ชื่อผู้ใช้งาน"><br>
+    <input id="p" type="password" placeholder="รหัสผ่าน"><br>
+    <button class="b" onclick="lo()">เข้าใช้งาน</button>
+    <p id="lm" style="color: #FF5252; font-size: 12px; font-weight: bold;"></p>
+  </div>
+
+  <div id="p2" class="box" style="display:none">
+    <p id="un" style="color: #ff9800; font-weight: bold;"></p>
+    <h2>🎲 สุ่มสร้างรหัสผ่าน</h2>
+    <button class="b" onclick="ge()">กดสุ่มรหัสผ่าน</button>
+    <p id="sc">สิทธิ์คงเหลือ: 3/3 ครั้ง</p>
+    <div id="cd" class="c" style="display:none"></div><br>
+    <button class="b" style="background: #555; font-size: 12px;" onclick="lo_out()">ออกจากระบบ</button>
+  </div>
+
+  <div id="p3" class="box" style="display:none">
+    <h3>⚙️ ระบบหลังบ้าน</h3>
+    <input id="ck" placeholder="กรอกรหัสตรวจสอบ"><br>
+    <button class="b" onclick="ch()">ตรวจสอบรหัส</button>
+    <p id="cm" style="font-size: 14px; font-weight: bold;"></p>
+    <button class="b" style="background: #555; font-size: 12px;" onclick="lo_out()">ออกจากหลังบ้าน</button>
+  </div>
+
+  <button class="b" style="background: #333; font-size: 11px; margin-top: 20px;" onclick="ad()">👤 แอดมิน</button>
+
+  <script>
+    let db = {}, cu = null;
+    // รายการรหัสปลอมทั้ง 10 รหัส
+    const fakeCodes = [
+      'Pond101', 'Pond223', 'Pond332', 'Pond555', 'Pond777', 
+      'Pond888', 'Pond999', 'Pond1234', 'Pond2026', 'Pond9999'
+    ];
+
+    function lo() {
+      let u = document.getElementById('u').value.trim();
+      let p = document.getElementById('p').value.trim();
+      let m = document.getElementById('lm');
+      if (!u || !p) { m.innerText = '❌ กรอกให้ครบ'; return; }
+      if (!db[u]) db[u] = { p: p, c: 3 };
+      else if (db[u].p !== p) { m.innerText = '❌ รหัสไม่ถูกต้อง'; return; }
+      cu = u; m.innerText = ''; sh('p2'); up();
+    }
+
+    function sh(id) {
+      ['p1', 'p2', 'p3'].forEach(i => document.getElementById(i).style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    }
+
+    function up() {
+      let d = db[cu];
+      document.getElementById('un').innerText = '👤 ไอดี: ' + cu;
+      document.getElementById('sc').innerText = 'สิทธิ์คงเหลือ: ' + d.c + '/3 ครั้ง';
+      let btn = document.querySelector('#p2 .b');
+      if (d.c <= 0) { btn.disabled = true; btn.innerText = 'ใช้สิทธิ์ครบแล้ว'; }
+      else { btn.disabled = false; btn.innerText = 'กดสุ่มรหัสผ่าน'; }
+    }
+
+    function ge() {
+      let d = db[cu];
+      if (d.c <= 0) return;
+      
+      let finalCode = '';
+      // สุ่มโอกาส 50% ว่าจะได้รหัสปลอม หรือ รหัสสุ่มจริง
+      let isFake = Math.random() < 0.5;
+
+      if (isFake) {
+        // ดึงรหัสปลอมจากรายการแบบสุ่ม
+        finalCode = fakeCodes[Math.floor(Math.random() * fakeCodes.length)];
+      } else {
+        // สุ่มรหัสจริงตามปกติ 6 หลัก
+        let s = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        for (let i = 0; i < 6; i++) finalCode += s[Math.floor(Math.random() * s.length)];
+      }
+
+      d.c--;
+      let cd = document.getElementById('cd');
+      cd.innerText = finalCode; 
+      cd.style.display = 'block'; 
+      up();
+    }
+
+    function lo_out() {
+      cu = null; document.getElementById('u').value = '';
+      document.getElementById('p').value = '';
+      document.getElementById('cd').style.display = 'none'; sh('p1');
+    }
+
+    function ad() {
+      let u = prompt('ชื่อแอดมิน:'), p = prompt('รหัสแอดมิน:');
+      if (u === 'Pond' && p === '2233') sh('p3');
+      else if (u || p) alert('ชื่อหรือรหัสแอดมินไม่ถูกต้อง');
+    }
+
+    function ch() {
+      let v = document.getElementById('ck').value.trim();
+      let m = document.getElementById('cm');
+      m.style.color = '#FF5252';
+
+      if (!v) { 
+        m.innerText = '❌ กรุณากรอกรหัส'; 
+        return; 
+      }
+
+      // เช็กว่าเป็นภาษาอังกฤษล้วน หรือ อังกฤษผสมตัวเลข (ห้ามมีภาษาไทยหรืออักขระพิเศษ)
+      if (!/^[a-zA-Z0-9]+$/.test(v)) { 
+        m.innerText = '❌ ต้องเป็นตัวอักษรภาษาอังกฤษหรือตัวเลขเท่านั้น'; 
+        return; 
+      }
+
+      // สุ่มผลรางวัล 20%
+      let w = Math.random() < 0.2;
+      m.style.color = w ? '#4CAF50' : '#FF5252';
+      m.innerText = w ? '🎉 ยินดีด้วย! ได้รับรางวัล' : '❌ เสียใจด้วย ไม่ได้รับรางวัล';
+    }
+  </script>
+</body>
+</html>
